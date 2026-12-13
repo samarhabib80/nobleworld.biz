@@ -1,0 +1,106 @@
+/* Cookie banner and the "Cookie settings" control (js/consent-analytics.js).
+   Colours follow the site footer: navy ground, gold accent, Raleway. */
+
+.cookie-banner {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1000;
+  max-width: 860px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 16px 20px;
+  background: #1e2a4a;
+  color: rgba(255, 255, 255, 0.9);
+  border-top: 3px solid #b5935a;
+  border-radius: 4px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+  font-family: 'Raleway', Arial, sans-serif;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+}
+
+.cookie-banner .cookie-banner-text {
+  flex: 1 1 320px;
+  margin: 0;
+  max-width: none;
+  /* Set here rather than inherited: some pages style every <p>. */
+  color: rgba(255, 255, 255, 0.92);
+  font-family: 'Raleway', Arial, sans-serif;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.cookie-banner-actions {
+  display: flex;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.cookie-btn {
+  min-height: 44px;
+  min-width: 104px;
+  padding: 10px 18px;
+  font-family: 'Raleway', Arial, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.cookie-btn-accept {
+  background: #b5935a;
+  color: #1e2a4a;
+  border: 1px solid #b5935a;
+}
+
+.cookie-btn-accept:hover { background: #c9a76c; border-color: #c9a76c; }
+
+.cookie-btn-decline {
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.cookie-btn-decline:hover { border-color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+
+.cookie-btn:focus-visible,
+.cookie-settings-link:focus-visible {
+  outline: 2px solid #f0d9a8;
+  outline-offset: 2px;
+}
+
+/* A button that looks like the other footer links: it acts on the page
+   rather than going anywhere. */
+.cookie-settings-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-height: 24px;
+  font: inherit;
+  color: rgba(255, 255, 255, 0.55);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.cookie-settings-link:hover { color: rgba(255, 255, 255, 0.9); }
+
+@media (max-width: 480px) {
+  .cookie-banner { padding: 14px 16px; }
+  .cookie-banner .cookie-banner-text { font-size: 0.8rem; }
+  .cookie-banner-actions { width: 100%; }
+  .cookie-btn { flex: 1 1 0; min-width: 0; }
+}

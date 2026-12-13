@@ -90,3 +90,20 @@ The `issues.html` page uses placeholder volume/issue cards. To add article listi
 - No JavaScript dependencies — the site works without JS
 - Fully responsive down to mobile
 - nebu[lab] uses a distinct dark purple/cosmic theme matching the original
+
+## Analytics and cookie consent
+
+Google Analytics 4 (`G-GNGRWDJCJ3`) loads only after a visitor clicks Accept in the cookie banner. All of it lives in `js/consent-analytics.js` and `css/consent.css`, which every page includes, and every page has a "Cookie settings" control that reopens the choice. Before Accept nothing is sent to Google. GA4 is given each address as origin and path plus only the five `utm_*` parameters. Decline or a withdrawal expires the `_ga` cookies and switches GA4 off.
+
+A new page must include the script and a Cookie settings control, or `npm test` fails:
+
+```html
+<link rel="stylesheet" href="css/consent.css">
+<script src="js/consent-analytics.js" defer></script>
+...
+<button type="button" class="cookie-settings-link" data-cookie-settings>Cookie settings</button>
+```
+
+Run the tests with `npm test` (plain Node 18 or later, no install needed).
+
+In the GA4 admin, turn off enhanced measurement's "page changes based on browser history events" for this stream: the site sends its own page_view, and in-page links such as `#issues` would otherwise be counted again.
