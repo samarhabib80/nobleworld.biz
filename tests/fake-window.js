@@ -27,6 +27,8 @@ class FakeElement {
   get src() { return this.attributes.src || ''; }
   set src(v) { this.attributes.src = String(v); }
   appendChild(c) { c.parentNode = this; this.children.push(c); return c; }
+  insertBefore(c, ref) { c.parentNode = this; const i = this.children.indexOf(ref); if (i < 0) this.children.push(c); else this.children.splice(i, 0, c); return c; }
+  get firstChild() { return this.children[0] || null; }
   remove() { if (this.parentNode) { this.parentNode.children = this.parentNode.children.filter((x) => x !== this); this.parentNode = null; } }
   contains(el) { if (el === this) return true; return this.children.some((c) => c.contains(el)); }
   addEventListener(t, fn) { (this.listeners[t] = this.listeners[t] || []).push(fn); }

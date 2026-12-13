@@ -50,17 +50,20 @@
   }
 
   function state(win) {
-    if (!win[STATE]) win[STATE] = { loaded: false, reloading: false, waiting: false, banner: null, booted: false };
+    if (!win[STATE]) win[STATE] = { loaded: false, reloading: false, waiting: false, banner: null, booted: false, memory: null };
     return win[STATE];
   }
 
   // ── The stored choice ──
 
+  // Where storage is blocked, the choice made on this page is remembered for
+  // this page only (state.memory), so Accept or Decline still closes the
+  // banner instead of bringing it straight back.
   function readChoice(win) {
     try {
       return win.localStorage.getItem(CONSENT_KEY);
     } catch (e) {
-      return null;
+      return state(win).memory;
     }
   }
 
@@ -76,6 +79,7 @@
   }
 
   function writeChoice(win, value) {
+    state(win).memory = value;
     try {
       if (value === null) win.localStorage.removeItem(CONSENT_KEY);
       else win.localStorage.setItem(CONSENT_KEY, value);
@@ -265,7 +269,9 @@
     actions.appendChild(accept);
     banner.appendChild(text);
     banner.appendChild(actions);
-    doc.body.appendChild(banner);
+    // First in the page, so keyboard and screen reader users meet it before
+    // the content rather than after the footer.
+    doc.body.insertBefore(banner, doc.body.firstChild);
     st.banner = banner;
     // Room at the foot of the page, so the banner never covers its last lines
     // (the footer and its Cookie settings control included).

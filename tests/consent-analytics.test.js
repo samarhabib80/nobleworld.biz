@@ -102,6 +102,28 @@ test('storage that cannot be read counts as no consent', () => {
   assert.equal(f.win.dataLayer, undefined);
 });
 
+test('with storage blocked, Accept still closes the banner and loads GA4 for this page', () => {
+  const f = makeWindow({ storageBroken: true });
+  ca.boot(f.win);
+  f.button('Accept').click();
+  assert.equal(f.banner(), null, 'banner stays closed');
+  assert.equal(f.gaScripts().length, 1);
+});
+
+test('with storage blocked, Decline closes the banner and loads nothing', () => {
+  const f = makeWindow({ storageBroken: true });
+  ca.boot(f.win);
+  f.button('Decline').click();
+  assert.equal(f.banner(), null);
+  assert.equal(f.gaScripts().length, 0);
+});
+
+test('the banner is the first thing in the page, for keyboard and screen reader users', () => {
+  const f = makeWindow();
+  ca.boot(f.win);
+  assert.equal(f.doc.body.firstChild, f.banner());
+});
+
 test('an unknown stored value is not consent and asks again', () => {
   const f = makeWindow({ storage: { [KEY]: 'yes' } });
   ca.boot(f.win);
