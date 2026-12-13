@@ -58,12 +58,13 @@
 }
 
 .cookie-btn-accept {
-  background: #b5935a;
+  /* Navy on this gold is 6.2:1, above WCAG AA for small text. */
+  background: #c9a76c;
   color: #1e2a4a;
-  border: 1px solid #b5935a;
+  border: 1px solid #c9a76c;
 }
 
-.cookie-btn-accept:hover { background: #c9a76c; border-color: #c9a76c; }
+.cookie-btn-accept:hover { background: #d4b47a; border-color: #d4b47a; }
 
 .cookie-btn-decline {
   background: transparent;

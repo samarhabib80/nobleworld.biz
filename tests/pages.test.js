@@ -36,10 +36,12 @@ test('the walk finds the whole site', () => {
 
 for (const file of files) {
   const rel = path.relative(ROOT, file);
-  const body = fs.readFileSync(file, 'utf8');
+  const raw = fs.readFileSync(file, 'utf8');
+  // An include or a control inside an HTML comment does not count.
+  const body = raw.replace(/<!--[\s\S]*?-->/g, '');
   if (Object.prototype.hasOwnProperty.call(VERIFICATION, rel)) {
     test(`${rel} is the unchanged verification file`, () => {
-      assert.equal(body.trim(), VERIFICATION[rel]);
+      assert.equal(raw.trim(), VERIFICATION[rel]);
     });
     continue;
   }

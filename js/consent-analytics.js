@@ -140,7 +140,9 @@
   // page_view here would count one visit twice.
   function isRedirectPage(doc) {
     try {
-      return Boolean(doc.querySelector('meta[http-equiv="refresh" i]'));
+      // No case-insensitive selector flag: older browsers throw on it.
+      // Every redirect page here writes the attribute in lower case.
+      return Boolean(doc.querySelector('meta[http-equiv="refresh"]'));
     } catch (e) {
       return false;
     }
@@ -274,11 +276,19 @@
     doc.body.insertBefore(banner, doc.body.firstChild);
     st.banner = banner;
     // Room at the foot of the page, so the banner never covers its last lines
-    // (the footer and its Cookie settings control included).
-    try {
-      var h = banner.offsetHeight;
-      if (h) doc.body.style.paddingBottom = (h + 32) + 'px';
-    } catch (e) { /* no layout */ }
+    // (the footer and its Cookie settings control included). Measured again
+    // when the window changes size or the web fonts arrive, and the page's
+    // own padding is put back when the banner goes.
+    try { st.padding = doc.body.style.paddingBottom || ''; } catch (e) { st.padding = ''; }
+    st.pad = function () {
+      try {
+        var h = st.banner && st.banner.offsetHeight;
+        if (h) doc.body.style.paddingBottom = (h + 32) + 'px';
+      } catch (e) { /* no layout */ }
+    };
+    st.pad();
+    try { win.addEventListener('resize', st.pad); } catch (e) { /* no events */ }
+    try { if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(st.pad); } catch (e) { /* no font API */ }
   }
 
   function hideBanner(win) {
@@ -288,7 +298,8 @@
     try { hadFocus = st.banner.contains(win.document.activeElement); } catch (e) { hadFocus = false; }
     st.banner.remove();
     st.banner = null;
-    try { win.document.body.style.paddingBottom = ''; } catch (e) { /* no body */ }
+    try { win.removeEventListener('resize', st.pad); } catch (e) { /* no events */ }
+    try { win.document.body.style.paddingBottom = st.padding || ''; } catch (e) { /* no body */ }
     // Focus would otherwise fall to the top of the page.
     if (hadFocus) focusSettings(win);
   }

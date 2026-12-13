@@ -106,4 +106,7 @@ A new page must include the script and a Cookie settings control, or `npm test` 
 
 Run the tests with `npm test` (plain Node 18 or later, no install needed).
 
-In the GA4 admin, turn off enhanced measurement's "page changes based on browser history events" for this stream: the site sends its own page_view, and in-page links such as `#issues` would otherwise be counted again.
+In the GA4 admin, under the web stream's enhanced measurement, turn off two settings. The code cannot reach the events they send, because gtag.js builds them from the live address:
+
+- "Page changes based on browser history events": the site sends its own page_view, and in-page links such as `#issues` would otherwise be counted again.
+- "Site search": it reads `q`, `s` and similar parameters from the live address and sends them as `search_term`, so a crafted link could put any text, an email address included, into GA4. The site has no search.

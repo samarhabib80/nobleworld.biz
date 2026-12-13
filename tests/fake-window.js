@@ -84,7 +84,9 @@ function makeWindow(opts = {}) {
     removeEventListener(t, fn) { docListeners[t] = (docListeners[t] || []).filter((f) => f !== fn); },
     _dispatch(t, e) { for (const fn of [...(docListeners[t] || [])]) fn(e); },
     querySelector(sel) {
-      if (/^meta\[http-equiv="refresh"/.test(sel)) return doc.meta ? {} : null;
+      // Exact match: a selector the real page would not accept fails here too.
+      if (sel === 'meta[http-equiv="refresh"]') return doc.meta ? {} : null;
+      if (sel.startsWith('meta')) throw new Error(`unsupported selector ${sel}`);
       const m = /^script\[src="(.*)"\]$/.exec(sel);
       if (m) return doc.head.children.find((c) => c.tagName === 'SCRIPT' && c.src === m[1]) || null;
       return doc.body.querySelector(sel);

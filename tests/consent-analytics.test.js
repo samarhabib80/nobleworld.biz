@@ -276,3 +276,49 @@ test('the banner copy has no em dash, en dash or semicolon', () => {
   assert.equal(f.banner().getAttribute('role'), 'region');
   assert.equal(f.banner().getAttribute('aria-label'), 'Cookie consent');
 });
+
+test('storage cleared in another tab (key null) withdraws here too', () => {
+  const f = makeWindow({ storage: { [KEY]: 'accepted' } });
+  ca.boot(f.win);
+  f.store.clear();
+  f.fireWindow('storage', { key: null });
+  assert.equal(f.win['ga-disable-G-GNGRWDJCJ3'], true);
+  assert.equal(f.reloads, 1);
+});
+
+test('a storage event for another key changes nothing', () => {
+  const f = makeWindow({ storage: { [KEY]: 'accepted' } });
+  ca.boot(f.win);
+  f.store.set(KEY, 'declined');
+  f.fireWindow('storage', { key: 'something-else' });
+  assert.notEqual(f.win['ga-disable-G-GNGRWDJCJ3'], true);
+  assert.equal(f.reloads, 0);
+});
+
+test('closing the banner from inside it moves focus to Cookie settings', () => {
+  const f = makeWindow();
+  ca.boot(f.win);
+  const decline = f.button('Decline');
+  decline.focus();
+  decline.click();
+  assert.equal(f.doc.activeElement, f.settingsLink());
+});
+
+test('Cookie settings on a page that reloads does not flash the banner first', () => {
+  const f = makeWindow({ storage: { [KEY]: 'accepted' } });
+  ca.boot(f.win);
+  f.settingsLink().click();
+  assert.equal(f.reloads, 1);
+  assert.equal(f.banner(), null);
+});
+
+test('the page padding is put back when the banner goes', () => {
+  const f = makeWindow();
+  f.doc.body.style.paddingBottom = '7px';
+  ca.boot(f.win);
+  f.banner().offsetHeight = 100;
+  f.fireWindow('resize', {});
+  assert.equal(f.doc.body.style.paddingBottom, '132px');
+  f.button('Decline').click();
+  assert.equal(f.doc.body.style.paddingBottom, '7px');
+});
